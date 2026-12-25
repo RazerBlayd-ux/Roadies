@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadies | @@MODE@@ performance</title>
+<style>
+:root{color-scheme:dark;--bg:#0c171e;--card:#13232d;--line:#2b414d;--ink:#f1f7fa;--soft:#acbec7;--mint:#64e9c6;--gold:#ffca67;--coral:#ff947f;--blue:#74bdf5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1340px;margin:auto;padding:22px clamp(14px,3.5vw,52px) 30px}
+header,.flex,.heading,.legend,.nav,.tag,.brand{display:flex;align-items:center;gap:12px}
+header,.flex,.heading{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{font:bold italic 22px Arial;letter-spacing:-.7px}
+.brand i{width:17px;height:21px;border:solid var(--mint);border-width:0 6px;transform:skew(-22deg);margin-left:4px}
+.tag{color:var(--soft);font:500 13px "Segoe UI",sans-serif;letter-spacing:normal;border-left:1px solid var(--line);padding-left:14px}
+button,select{font:600 14px "Segoe UI",sans-serif;border:1px solid #47616c;color:var(--ink);background:var(--card);padding:8px 12px;border-radius:8px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#export{background:var(--mint);border-color:transparent;color:#0b2e29}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2.5vw,34px);letter-spacing:-1px;line-height:1.15}
+h2{font-size:17px;letter-spacing:-.3px;font-weight:600}
+.heading{padding:23px 0 18px}
+#subtitle{margin-top:6px;color:var(--soft);font-size:14px}
+#kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+article,section,aside{background:var(--card);border-radius:14px;border:1px solid var(--line);min-width:0}
+article{padding:14px 18px}
+article span,small,.legend,footer,dt{color:var(--soft);font-size:13px}
+article b{display:block;font-size:clamp(22px,2.5vw,32px);font-weight:600;letter-spacing:-.9px;line-height:1.4}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:14px}
+.charts{display:grid;gap:14px;min-width:0}
+section,aside{padding:17px 20px}
+.legend{font-size:12px;gap:16px;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--c);border-radius:50%;margin-right:6px}
+.legend span:first-child:before{border-radius:2px}
+.plot{height:203px;width:100%;display:block;overflow:visible;cursor:crosshair;margin-top:8px}
+.plot text{font:12px "Segoe UI",sans-serif;fill:var(--soft)}
+.axis{text-align:center;font-size:12px;color:var(--soft)}
+#metric{border:none;font-size:17px;margin-left:-4px;padding:2px 4px}
+.nav{gap:5px}.nav button{font-size:17px;padding:3px 10px}
+input{accent-color:var(--mint);width:100%;margin:16px 0 12px}
+#status{color:var(--mint);font-size:14px;font-weight:600}
+dl{margin:0}
+dt,dd{margin:0;font-size:14px}
+dd{font-weight:600}
+dl div{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+dl div.split{padding-top:13px;border-top:1px solid var(--line);margin-top:13px}
+footer{padding:18px 2px 0;line-height:1.6}footer b{font-weight:600;color:var(--ink)}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#kpis{grid-template-columns:repeat(2,minmax(0,1fr))}article{padding:12px}section,aside{padding:14px}.plot{height:183px}}
+@media(max-width:540px){.tag{display:none}button{padding:8px}.legend{gap:10px}article span,small{font-size:12px}#kpis{gap:8px}.plot text{font-size:11px}}
+@media print{body{print-color-adjust:exact}button,select,input{display:none}section,aside{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i></i>ROADIES<span class="tag">PPO &nbsp; / &nbsp; @@MODE@@</span></div>
+<button id="export">&#8595; &nbsp;Export CSV</button></header>
+<div class="heading"><div><h1>Driving performance</h1><p id="subtitle"></p></div>
+<select id="group" aria-label="Chart grouping" hidden><option value="cycle">By training cycle</option><option value="episode">By episode</option></select></div>
+<div id="kpis"></div>
+<div class="layout">
+<div class="charts">
+<section>
+<div class="flex"><h2 id="rewardTitle">Cumulative reward</h2>
+<div class="legend"><span style="--c:var(--gold)" id="peak">Peak</span><span style="--c:var(--mint)" id="end">At episode end</span></div></div>
+<svg class="plot" id="rewards" role="img" aria-label="Peak and end reward"></svg><div class="axis"></div>
+</section>
+<section>
+<div class="flex"><select id="metric" aria-label="Second graph metric">
+<option value="max_distance_m">Distance travelled (m)</option>
+<option value="forward_m">Forward progress (m)</option>
+<option value="max_speed_kmh">Top speed (km/h)</option>
+<option value="mean_speed_kmh">Average speed (km/h)</option>
+<option value="duration_s">Episode duration (s)</option>
+<option value="max_step_reward">Best single reward</option>
+<option value="last_step_reward">Last single reward</option>
+</select><div class="legend" id="outcomes"></div></div>
+<svg class="plot" id="motion" role="img" aria-label="Selected driving metric"></svg><div class="axis"></div>
+</section>
+</div>
+<aside>
+<div class="flex"><h2 id="index"></h2>
+<div class="nav"><button id="prev" aria-label="Previous">&#8592;</button><button id="next" aria-label="Next">&#8594;</button></div></div>
+<input type="range" id="position" min="0" value="0" aria-label="Inspect episode or cycle">
+<p id="status"></p>
+<dl id="detail"></dl>
+</aside>
+</div>
+<footer><b>Peak reward</b> is the highest cumulative score after a decision. <b>End reward</b> includes the final penalty or bonus.
+Distance uses the game's trip meter. Forward progress excludes sideways travel. <span id="context"></span></footer>
+</main>
+<script id="observations" type="application/json">@@ROWS@@</script>
+<script>
+@@SCRIPT@@
+</script>
+</body>
+</html>
