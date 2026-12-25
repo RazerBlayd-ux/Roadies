@@ -88,7 +88,7 @@ Each cycle collects 2,048 decisions **in total** across the simulations, then up
 | `reports/run1_performance.csv` | One row per completed training episode |
 | `reports/run1_performance.html` | Self-contained training dashboard |
 
-Training creates `checkpoints/` automatically. Without `--output`, it saves to `checkpoints/ppo.pt`. Bare filenames also go in `checkpoints/`. Create any other output directory before running the command. Training refuses to overwrite existing checkpoints. For another run, choose a new name such as `--output checkpoints/run2.pt`.
+Training creates `checkpoints/` automatically. The default output `checkpoints/ppo.pt` is already included, so specify a new filename with `--output`. Bare filenames also go in `checkpoints/`. Create any other output directory before running the command. Training refuses to overwrite existing checkpoints. For another run, choose a new name such as `--output checkpoints/run2.pt`.
 
 ### Continue from a checkpoint
 
@@ -112,7 +112,7 @@ Read **collision rate** alongside **forward progress**. A slow car can reach the
 
 ## Checkpoint comparison
 
-The comparison script expects `ppo_100.pt`, `ppo_250.pt` and `ppo_500.pt` in `checkpoints/`. Only `ppo_500.pt` is included. Supply the other two files before running the comparison. For a learning curve, use three snapshots from the same training run. The script uses fixed filenames and will not automatically select the `run1_*.pt` files above.
+The repository includes all three snapshots in [checkpoints/](checkpoints/). Run the following command after installation to compare `ppo_100.pt`, `ppo_250.pt` and `ppo_500.pt` on matching traffic and action seeds. The comparison uses these fixed filenames even if you train a separate `run1` model.
 
 ```bash
 python -m evaluation.compare_checkpoints --episodes 100 --seed 1001
@@ -185,7 +185,7 @@ The 100-, 250- and 500-cycle checkpoints produced identical evaluation CSVs befo
 
 | Path | Purpose |
 | --- | --- |
-| [checkpoints/](checkpoints/) | Bundled 500-cycle agent and locally trained snapshots |
+| [checkpoints/](checkpoints/) | Latest weights (`ppo.pt`) and snapshots at cycles 100, 250 and 500 |
 | [main.py](main.py) | Traffic behaviour, collision detection, driving episodes and interactive controls |
 | [rendering/road_view.py](rendering/road_view.py) | Road rendering and dashboard |
 | [vehicles/](vehicles/) and [assets/](assets/) | Vehicle models and sprites |
