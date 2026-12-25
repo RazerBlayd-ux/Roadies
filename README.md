@@ -4,7 +4,7 @@ Roadies is a top-down driving simulator built with Pygame and PyTorch. Drive thr
 
 Cars, bikes, trucks, auto-rickshaws and SUVs follow rule-based traffic logic. They adjust their speed, overtake slower vehicles and merge back into traffic. The learning agent controls one car and earns rewards for making forward progress while maintaining a safe gap.
 
-[Mid Evaluation Report (PDF)](mid-evaluation-report.pdf) · [Quick start](#quick-start) · [Controls](#controls) · [Training](#training) · [Evaluation](#evaluation) · [Checkpoint comparison](#checkpoint-comparison) · [Performance](#performance) · [Tests](#code-and-tests)
+[Mid Evaluation Report (PDF)](mid-evaluation-report.pdf) · [Quick start](#quick-start) · [Run the trained agent](#run-the-trained-agent) · [Controls](#controls) · [Training](#training) · [Evaluation](#evaluation) · [Checkpoint comparison](#checkpoint-comparison) · [Performance](#performance) · [Tests](#code-and-tests)
 
 ## Quick start
 
@@ -32,12 +32,12 @@ python main.py
 
 The simulator starts in manual mode. Press **P** to hand control to a randomly initialised agent. Driving in the simulator does not update the policy.
 
-### Watch an agent drive
+### Run the trained agent
 
-Saved models live in `checkpoints/`. Git ignores `*.pt` files, so on a fresh clone [train a checkpoint](#training) or copy an existing model into that folder. You can pass a filename such as `ppo_500.pt` or the full path to `--checkpoint`.
+The repository includes [ppo_500.pt](checkpoints/ppo_500.pt), a PPO agent trained for 500 cycles. After installing the dependencies, run this command from the repository root to watch it drive. No training or separate download is required.
 
 ```bash
-python main.py --checkpoint checkpoints/ppo_500.pt --seed 1001
+python main.py --agent --checkpoint checkpoints/ppo_500.pt --seed 1001
 ```
 
 Use `python main.py --agent` to watch an untrained policy. The optional `--seed` sets the initial traffic scenario. The agent samples its actions, so repeating the traffic seed alone can produce different drives.
@@ -73,18 +73,20 @@ Open `reports/trial.html` in a browser to inspect the results. To compare single
 
 ### Train from scratch
 
+Use a separate output name to keep the bundled agent intact. This run starts with fresh weights.
+
 ```bash
-python -m training.train --cycles 500 --fast --output checkpoints/ppo.pt --save-at 100 250 500
+python -m training.train --cycles 500 --fast --output checkpoints/run1.pt --save-at 100 250 500
 ```
 
 Each cycle collects 2,048 decisions **in total** across the simulations, then updates the policy. The full run collects 1,024,000 decisions. Omit `--fast` to use a single simulation. Saving snapshots during the run keeps the same Adam optimiser active throughout.
 
 | Output | Contents |
 | --- | --- |
-| `checkpoints/ppo.pt` | Latest weights and cycle count, updated after each cycle |
-| `checkpoints/ppo_100.pt`, `checkpoints/ppo_250.pt`, `checkpoints/ppo_500.pt` | Snapshots for comparison |
-| `reports/ppo_performance.csv` | One row per completed training episode |
-| `reports/ppo_performance.html` | Self-contained training dashboard |
+| `checkpoints/run1.pt` | Latest weights and cycle count, updated after each cycle |
+| `checkpoints/run1_100.pt`, `checkpoints/run1_250.pt`, `checkpoints/run1_500.pt` | Snapshots for comparison |
+| `reports/run1_performance.csv` | One row per completed training episode |
+| `reports/run1_performance.html` | Self-contained training dashboard |
 
 Training creates `checkpoints/` automatically. Without `--output`, it saves to `checkpoints/ppo.pt`. Bare filenames also go in `checkpoints/`. Create any other output directory before running the command. Training refuses to overwrite existing checkpoints. For another run, choose a new name such as `--output checkpoints/run2.pt`.
 
@@ -98,7 +100,7 @@ python -m training.train --checkpoint checkpoints/ppo_500.pt --cycles 100 --fast
 
 ## Evaluation
 
-Evaluate one checkpoint without changing its weights. Omit `--checkpoint` to evaluate `checkpoints/ppo.pt`. By default, the CSV and HTML reports go in `reports/`.
+The command below evaluates the bundled agent without changing its weights. Omit `--checkpoint` to evaluate `checkpoints/ppo.pt`. By default, the CSV and HTML reports go in `reports/`.
 
 ```bash
 python -m evaluation.evaluate --checkpoint checkpoints/ppo_500.pt --episodes 100 --seed 1001 --output reports/eval_500.html
@@ -110,7 +112,7 @@ Read **collision rate** alongside **forward progress**. A slow car can reach the
 
 ## Checkpoint comparison
 
-The comparison script expects `ppo_100.pt`, `ppo_250.pt` and `ppo_500.pt` in `checkpoints/`. It evaluates each checkpoint with matching traffic and action seeds.
+The comparison script expects `ppo_100.pt`, `ppo_250.pt` and `ppo_500.pt` in `checkpoints/`. Only `ppo_500.pt` is included. Supply the other two files before running the comparison. For a learning curve, use three snapshots from the same training run. The script uses fixed filenames and will not automatically select the `run1_*.pt` files above.
 
 ```bash
 python -m evaluation.compare_checkpoints --episodes 100 --seed 1001
@@ -183,7 +185,7 @@ The 100-, 250- and 500-cycle checkpoints produced identical evaluation CSVs befo
 
 | Path | Purpose |
 | --- | --- |
-| [checkpoints/](checkpoints/) | Local model weights and numbered snapshots |
+| [checkpoints/](checkpoints/) | Bundled 500-cycle agent and locally trained snapshots |
 | [main.py](main.py) | Traffic behaviour, collision detection, driving episodes and interactive controls |
 | [rendering/road_view.py](rendering/road_view.py) | Road rendering and dashboard |
 | [vehicles/](vehicles/) and [assets/](assets/) | Vehicle models and sprites |
