@@ -4,7 +4,7 @@ Roadies is a top-down driving simulator built with Pygame and PyTorch. Drive thr
 
 Cars, bikes, trucks, auto-rickshaws and SUVs follow rule-based traffic logic. They adjust their speed, overtake slower vehicles and merge back into traffic. The learning agent controls one car and earns rewards for making forward progress while maintaining a safe gap.
 
-[Mid Evaluation Report (PDF)](docs/mid-evaluation-report.pdf) · [Quick start](#quick-start) · [Controls](#controls) · [Training](#training) · [Evaluation](#evaluation) · [Checkpoint comparison](#checkpoint-comparison) · [Performance](#performance) · [Tests](#code-and-tests)
+[Mid Evaluation Report (PDF)](mid-evaluation-report.pdf) · [Quick start](#quick-start) · [Controls](#controls) · [Training](#training) · [Evaluation](#evaluation) · [Checkpoint comparison](#checkpoint-comparison) · [Performance](#performance) · [Tests](#code-and-tests)
 
 ## Quick start
 
